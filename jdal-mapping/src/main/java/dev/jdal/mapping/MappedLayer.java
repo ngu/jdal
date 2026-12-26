@@ -223,9 +223,17 @@ final class MappedLayer implements Layer {
   }
 
   private Slot provided(String field, Mapping.Provide how, FeatureType t) {
-    Provided provided = provider(how.provider(), field).create(how.argument(), t);
+    Provided provided =
+        provider(how.provider(), field).create(how.argument(), t, name -> codelistOf(name, t));
     int from = provided.converts().map(n -> t.fieldIndex(n).orElse(-1)).orElse(-1);
     return new Slot(from, null, provided);
+  }
+
+  /** The codelist of a source field: the layer's mapping gives it one, or the field has its own. */
+  private FieldDomain codelistOf(String field, FeatureType t) {
+    String list = mapping.codelists().get(field);
+    if (list != null) return config.codelists().get(list);
+    return LabelProvider.domainOf(t, field);
   }
 
   private void requireText(FieldDefn f) {

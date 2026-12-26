@@ -541,6 +541,71 @@ class MappingTest {
     }
   }
 
+  private static final String LABELLED =
+      """
+      {"codelists": {"Navn": {"v1": "Første", "v2": "Andre", "v3": null}},
+       "layers": {"veg": {"codelists": {"navn": "Navn"},
+         "provide": {"navnLabel": {"label": "navn"}}}}}
+      """;
+
+  @Test
+  void aLabelIsDerivedFromACodelistValue() {
+    try (Dataset ds = Jdal.open(sourcePath())) {
+      Layer veg = provided(ds, LABELLED);
+      assertEquals(
+          List.of("navn", "lengde", "navnLabel"),
+          veg.type().fields().stream().map(FieldDefn::name).toList());
+      try (Stream<Feature> s = veg.features(Query.ALL)) {
+        // a code without a label, or outside the list, is its own label
+        assertEquals(
+            List.of("Første", "Andre", "v3", "v4", "v5"),
+            s.map(f -> f.get("navnLabel")).toList());
+      }
+    }
+  }
+
+  @Test
+  void aLabelCanBeFilteredAndLookedUp() {
+    try (Dataset ds = Jdal.open(sourcePath())) {
+      Layer veg = provided(ds, LABELLED);
+      assertEquals(1, veg.count(Query.sql("navnLabel = 'Andre'")));
+      assertEquals(1, veg.count(Query.sql("navnLabel = 'v4'")));
+      assertEquals(0, veg.count(Query.sql("navnLabel = 'Tredje'")));
+      assertEquals(20, veg.featureByValue("navnLabel", "Andre").orElseThrow().get("lengde"));
+    }
+  }
+
+  @Test
+  void aLabelUsesTheFieldsOwnDomainWhenTheLayerNamesNoCodelist() {
+    var codes = new FieldDomain("Navn", null, Map.of("v1", "Første"));
+    var type =
+        FeatureType.of(
+            "t",
+            GeometryType.NONE,
+            null,
+            List.of(FieldDefn.of("navn", FieldType.STRING).withDomain(codes)));
+    Provided p = new LabelProvider().create("navn", type);
+    var feature = Feature.builder(type).set("navn", "v1").build();
+    assertEquals("Første", p.value(feature));
+    assertNull(p.value(Feature.builder(type).build()));
+  }
+
+  @Test
+  void wrongLabelsAreErrorsWhenTheLayerIsOpened() {
+    try (Dataset ds = Jdal.open(sourcePath())) {
+      var noList =
+          assertThrows(
+              RuntimeException.class,
+              () -> provided(ds, "{\"layers\": {\"veg\": {\"provide\": {\"l\": {\"label\": \"navn\"}}}}}"));
+      assertTrue(noList.getMessage().contains("has no codelist"), noList.getMessage());
+      var noField =
+          assertThrows(
+              RuntimeException.class,
+              () -> provided(ds, "{\"layers\": {\"veg\": {\"provide\": {\"l\": {\"label\": \"nope\"}}}}}"));
+      assertTrue(noField.getMessage().contains("no field 'nope'"), noField.getMessage());
+    }
+  }
+
   @Test
   void aTemplateIsMissingWhenAFieldIs() {
     try (Dataset ds = Jdal.open(sourcePath(), true, Map.of())) {

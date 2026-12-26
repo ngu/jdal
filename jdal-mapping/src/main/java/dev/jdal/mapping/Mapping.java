@@ -84,6 +84,9 @@ import java.util.TreeSet;
  * lookup on a field that is one source field with modifiers only looks for the stored values that
  * can give it, if each modifier can tell (see {@link TemplateModifier#invert}).
  *
+ * <p>The {@code label} provider serves the label of a field's codelist value, as in {@code
+ * "vkatLabel": {"label": "vkat"}}; see {@link LabelProvider}.
+ *
  * <p>{@code "geometry": "posisjon"} chooses among several geometry columns of a table.
  *
  * <p>{@code "id": "lokalid"} names the field that identifies the features of a layer, e.g. in the

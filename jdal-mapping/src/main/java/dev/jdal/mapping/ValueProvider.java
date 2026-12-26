@@ -1,6 +1,8 @@
 package dev.jdal.mapping;
 
 import dev.jdal.feature.FeatureType;
+import dev.jdal.feature.FieldDomain;
+import java.util.function.Function;
 
 /**
  * A way to provide the values of a field that the source does not have, chosen by its {@link
@@ -21,4 +23,15 @@ public interface ValueProvider {
    * @param source the type of the source layer, whose field names the argument uses
    */
   Provided create(String argument, FeatureType source);
+
+  /**
+   * As {@link #create(String, FeatureType)}, for a provider that needs the codelists of the layer's
+   * fields.
+   *
+   * @param codelist the codelist of a source field by its name, or null if it has none: the one
+   *     that the layer's mapping gives it, or else its own domain
+   */
+  default Provided create(String argument, FeatureType source, Function<String, FieldDomain> codelist) {
+    return create(argument, source);
+  }
 }

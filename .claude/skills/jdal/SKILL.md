@@ -482,6 +482,18 @@ be text), and `unbrace` takes `{...}` off an identifier that is stored with brac
 lookup (`?name=ALTA` on the server) goes to the source as the stored values that can give it when
 every modifier can tell (`unbrace`, `url`); otherwise jdal reads and checks every feature.
 
+The `label` provider serves the label of a codelist value as a field of its own, next to the code:
+
+```json
+{"codelists": {"Vegkategori": {"E": "Europaveg", "R": "Riksveg"}},
+ "layers": {"veg": {"codelists": {"vkat": "Vegkategori"}, "provide": {"vkatLabel": {"label": "vkat"}}}}}
+```
+
+The argument is a source field; its codelist is the one the layer gives it, or else the field's own
+domain (a field with neither is an error). A code with no label, or outside the list, is its own
+label, and a missing value has none. A filter or lookup on the label goes to the source as the codes
+that have it.
+
 #### Collecting fields into objects (datatypes)
 
 ```json
