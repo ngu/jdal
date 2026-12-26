@@ -2,7 +2,7 @@
   "catalogs": {},
   "aliases": {
     "jdal": {
-      "script-ref": "https://github.com/hallvard/jdal/releases/latest/download/jdal.jar",
+      "script-ref": "https://github.com/ngu/jdal/releases/latest/download/jdal.jar",
       "description": "jdal: inspect and convert vector geodata (GeoPackage, PostGIS, GeoJSON, shapefile, CSV, GML, WFS, OGC API Features)",
       "java": "26+"
     },

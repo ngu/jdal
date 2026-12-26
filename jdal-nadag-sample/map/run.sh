@@ -11,7 +11,7 @@ for f in sprite.json sprite.png sprite@2x.json sprite@2x.png; do
   [ -f "generated/$f" ] || curl -sSf -o "generated/$f" "$sprites/$f" || echo "no $f"
 done
 
-cp $root/jdal-styling-maplibre/src/main/resources/dev/jdal/styling/maplibre/jdal-images.js generated/
+cp $root/jdal-styling-maplibre/src/main/resources/no/ngu/jdal/styling/maplibre/jdal-images.js generated/
 
 classpath=
 for m in jdal-core jdal-feature jdal-geom jdal-config jdal-expr jdal-vsi jdal-srs jdal-json \

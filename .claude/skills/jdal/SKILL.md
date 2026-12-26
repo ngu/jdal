@@ -13,15 +13,15 @@ say so and give the API version instead of inventing a flag.
 
 Status, gaps and design notes: `docs/FEASIBILITY.md` (section 11, the status table),
 `docs/VSI-DESIGN.md`. Examples below are run as tests in
-`jdal-cli/src/test/java/dev/jdal/cli/ApiGuideTest.java`; keep the two in step.
+`jdal-cli/src/test/java/no/ngu/jdal/cli/ApiGuideTest.java`; keep the two in step.
 
 ## 1. Command line
 
 The examples use the command `jdal`. How to get it:
 
-- **jbang** (any machine): `jbang app install --name jdal jdal@hallvard/jdal` (once, after
-  `jbang trust add https://github.com/hallvard/`); update with `jbang --fresh jdal@hallvard/jdal drivers`.
-  Without installing: `jbang jdal@hallvard/jdal info FILE`.
+- **jbang** (any machine): `jbang app install --name jdal jdal@ngu/jdal` (once, after
+  `jbang trust add https://github.com/ngu/`); update with `jbang --fresh jdal@ngu/jdal drivers`.
+  Without installing: `jbang jdal@ngu/jdal info FILE`.
 - **a checkout**: `mvn -q package -DskipTests`, then `bin/jdal` is the same command.
 - **the jar**: `java -jar jdal.jar ...` (from the GitHub release).
 
@@ -379,7 +379,7 @@ write (close the response: a download is a temporary file). `path` is relative t
 it, still percent encoded. CORS, authentication and compression are the host's.
 
 In a Jakarta REST application, e.g. Quarkus (tried with 3.40 and 4.0 and `quarkus-rest`), add
-`dev.jdal:jdal-server-oapif-jaxrs` and the driver of your source (`jdal-driver-postgis`; GeoPackage
+`no.ngu.jdal:jdal-server-oapif-jaxrs` and the driver of your source (`jdal-driver-postgis`; GeoPackage
 comes along, for downloads), and run with `--enable-native-access=ALL-UNNAMED` on Java 26 or later:
 
 ```java
@@ -791,8 +791,8 @@ environment, `.env`).
 
 ### Add a format
 
-Implement `dev.jdal.core.Driver` (`name`, `identify(OpenInfo)`, `open`, optionally `create`),
-list the class in `META-INF/services/dev.jdal.core.Driver`, and read files through `Vsi.global()`
+Implement `no.ngu.jdal.core.Driver` (`name`, `identify(OpenInfo)`, `open`, optionally `create`),
+list the class in `META-INF/services/no.ngu.jdal.core.Driver`, and read files through `Vsi.global()`
 (never `java.nio.file` directly) so that `/vsimem/`, zips and URLs work. Port tests from GDAL's
 `autotest` and tag them `@Port("autotest/ogr/ogr_x.py::test_name")` (see `CONSTRAINTS.md`).
 

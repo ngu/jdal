@@ -56,8 +56,8 @@ GitHub Copilot and others read it).
 
 `bin/jdal` runs the command line from a checkout (`mvn -q package -DskipTests` first):
 `bin/jdal info FILE`, `bin/jdal convert [options] SRC DST`, `bin/jdal serve SRC`, `bin/jdal drivers`, or `bin/jdal` alone
-for the interactive mode. With jbang: `jbang jdal@hallvard/jdal info FILE` (a self-contained jar from the latest release) or
-`jbang app install --name jdal jdal@hallvard/jdal` for a `jdal` command; see `docs/JBANG.md`.
+for the interactive mode. With jbang: `jbang jdal@ngu/jdal info FILE` (a self-contained jar from the latest release) or
+`jbang app install --name jdal jdal@ngu/jdal` for a `jdal` command; see `docs/JBANG.md`.
 A usage guide for the command line and the Java API, written as an agent
 skill, is in `.claude/skills/jdal/SKILL.md`; ask Claude how to do something with jdal and it
 uses that file. The guide is also inside the jar: `jdal skill` prints it, and `jdal skill --install`

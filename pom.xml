@@ -3,30 +3,30 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>dev.jdal</groupId>
+  <groupId>no.ngu.jdal</groupId>
   <artifactId>jdal-parent</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>jdal</name>
   <description>Pure Java port of GDAL's vector (OGR) side</description>
 
-  <url>https://github.com/hallvard/jdal</url>
+  <url>https://github.com/ngu/jdal</url>
   <scm>
-    <url>https://github.com/hallvard/jdal</url>
-    <connection>scm:git:https://github.com/hallvard/jdal.git</connection>
+    <url>https://github.com/ngu/jdal</url>
+    <connection>scm:git:https://github.com/ngu/jdal.git</connection>
   </scm>
 
-  <!-- GitHub Packages. `mvn deploy` reads the credentials of the settings.xml server with this id. -->
+  <!-- GitHub Packages of ngu/jdal. `mvn deploy` reads the credentials of the settings.xml server with this id (token with write:packages). -->
   <distributionManagement>
     <repository>
-      <id>github</id>
+      <id>ngu-jdal-at-github</id>
       <name>GitHub Packages</name>
-      <url>https://maven.pkg.github.com/hallvard/jdal</url>
+      <url>https://maven.pkg.github.com/ngu/jdal</url>
     </repository>
     <snapshotRepository>
-      <id>github</id>
+      <id>ngu-jdal-at-github</id>
       <name>GitHub Packages</name>
-      <url>https://maven.pkg.github.com/hallvard/jdal</url>
+      <url>https://maven.pkg.github.com/ngu/jdal</url>
     </snapshotRepository>
   </distributionManagement>
 
@@ -83,37 +83,37 @@
 
   <dependencyManagement>
     <dependencies>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-testkit</artifactId><version>${project.version}</version><scope>test</scope></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-json</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-config</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-http</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-vsi</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-vsi-curl</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-geom</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-feature</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-srs</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-core</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-geojson</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-oapif</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-gml</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-wfs</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-csv</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-shapefile</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-gpkg</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-xlsx</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-driver-postgis</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-expr</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-sql</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-styling</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-styling-sld</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-styling-maplibre</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-styling-svg</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-filter</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-ops</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-utils</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-mapping</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-server-oapif</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>dev.jdal</groupId><artifactId>jdal-server-oapif-jaxrs</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-testkit</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-json</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-config</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-http</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-vsi</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-vsi-curl</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-geom</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-feature</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-srs</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-core</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-geojson</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-oapif</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-gml</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-wfs</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-csv</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-shapefile</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-gpkg</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-xlsx</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-driver-postgis</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-expr</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-sql</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-styling</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-styling-sld</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-styling-maplibre</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-styling-svg</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-filter</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-ops</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-utils</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-mapping</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-server-oapif</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>no.ngu.jdal</groupId><artifactId>jdal-server-oapif-jaxrs</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>jakarta.ws.rs</groupId><artifactId>jakarta.ws.rs-api</artifactId><version>${jakarta.ws.rs.version}</version></dependency>
       <dependency><groupId>org.glassfish.jersey.core</groupId><artifactId>jersey-server</artifactId><version>${jersey.version}</version></dependency>
       <dependency><groupId>org.glassfish.jersey.inject</groupId><artifactId>jersey-hk2</artifactId><version>${jersey.version}</version></dependency>

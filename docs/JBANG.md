@@ -1,18 +1,18 @@
 # Running jdal with jbang
 
-Two aliases are defined in `jbang-catalog.json` (repository `hallvard/jdal`):
+Two aliases are defined in `jbang-catalog.json` (repository `ngu/jdal`):
 
 | alias | what runs | when to use |
 |---|---|---|
 | `jdal` | the self-contained jar `jdal.jar` of the latest GitHub release (about 18 MB, all drivers, nothing else to download) | everywhere: any machine with jbang |
-| `jdal-dev` | `jbang/jdal.java`, which depends on `dev.jdal:jdal-cli` in `~/.m2` | on a machine with a checkout, after `mvn install` |
+| `jdal-dev` | `jbang/jdal.java`, which depends on `no.ngu.jdal:jdal-cli` in `~/.m2` | on a machine with a checkout, after `mvn install` |
 
 ## Using it anywhere
 
 ```
-jbang trust add https://github.com/hallvard/                  # once; jbang asks before running anything from a new owner
-jbang jdal@hallvard/jdal drivers                               # fetches the catalog from GitHub and runs the alias jdal
-jbang app install --name jdal jdal@hallvard/jdal               # installs a command: ~/.jbang/bin/jdal
+jbang trust add https://github.com/ngu/                  # once; jbang asks before running anything from a new owner
+jbang jdal@ngu/jdal drivers                               # fetches the catalog from GitHub and runs the alias jdal
+jbang app install --name jdal jdal@ngu/jdal               # installs a command: ~/.jbang/bin/jdal
 jdal info -s data.gpkg
 jdal convert --t_srs EPSG:4326 in.shp out.gpkg
 jdal                                                           # interactive mode
@@ -24,13 +24,13 @@ terminal and appear to hang. jbang downloads a JDK 26 itself if there is none (`
 catalog), and the jar's manifest enables native access for SQLite, so no options are needed. The
 same jar runs without jbang: `java -jar jdal.jar info data.gpkg`.
 
-`jbang jdal@hallvard` (without the repository name) would look for a repository called
-`hallvard/jbang-catalog`; that is the place for a catalog of several tools, with entries that refer to
-this one: `{"catalogs": {"jdal": {"catalog-ref": "https://github.com/hallvard/jdal/blob/HEAD/jbang-catalog.json"}}}`.
+`jbang jdal@ngu` (without the repository name) would look for a repository called
+`ngu/jbang-catalog`; that is the place for a catalog of several tools, with entries that refer to
+this one: `{"catalogs": {"jdal": {"catalog-ref": "https://github.com/ngu/jdal/blob/HEAD/jbang-catalog.json"}}}`.
 
 ## Making a release (needed for the alias `jdal`)
 
-The alias points at `https://github.com/hallvard/jdal/releases/latest/download/jdal.jar`, so it works
+The alias points at `https://github.com/ngu/jdal/releases/latest/download/jdal.jar`, so it works
 as soon as a release with an asset called `jdal.jar` exists. Either push a tag and let the workflow
 `.github/workflows/release.yml` build and attach it:
 
@@ -66,7 +66,7 @@ current directory if there is one (it is how this repository's own file was dama
 
 ## What was tried
 
-Locally, in a throw-away `JBANG_DIR`: the alias `jdal-dev`, the catalog lookup `jdal@hallvard/jdal` on
+Locally, in a throw-away `JBANG_DIR`: the alias `jdal-dev`, the catalog lookup `jdal@ngu/jdal` on
 GitHub (it fetches the catalog and starts), `app install`, the interactive mode, and the fat jar both
 with `java -jar` and as a jbang alias to a jar served over HTTP. Not tried: the release workflow and the
 GitHub download URL itself, because no release exists yet.
@@ -90,7 +90,7 @@ gives 2 failures (`verifyBboxCrsParameter`, see the status table in `FEASIBILITY
 
 ## Why not a Maven repository
 
-The other way is to publish the modules to a Maven repository and use `//DEPS dev.jdal:jdal-cli:VERSION`
+The other way is to publish the modules to a Maven repository and use `//DEPS no.ngu.jdal:jdal-cli:VERSION`
 (the script `jbang/jdal.java` does that with `//REPOS mavenlocal`). That needs a repository that the
 machines can reach: an internal Nexus/Artifactory (add `//REPOS id=url`, credentials from
 `~/.m2/settings.xml`), GitHub Packages (needs a token even to read), or Maven Central (needs a group id you

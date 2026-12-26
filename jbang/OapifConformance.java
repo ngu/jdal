@@ -1,16 +1,16 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 26+
 //REPOS mavenlocal,mavencentral
-//DEPS dev.jdal:jdal-cli:0.1.0-SNAPSHOT
+//DEPS no.ngu.jdal:jdal-cli:0.1.0-SNAPSHOT
 //RUNTIME_OPTIONS --enable-native-access=ALL-UNNAMED
 
-import dev.jdal.core.*;
-import dev.jdal.feature.*;
-import dev.jdal.geom.*;
-import dev.jdal.server.oapif.FeatureServer;
-import dev.jdal.server.oapif.ServerOptions;
-import dev.jdal.srs.CoordinateTransformation;
-import dev.jdal.srs.SpatialReference;
+import no.ngu.jdal.core.*;
+import no.ngu.jdal.feature.*;
+import no.ngu.jdal.geom.*;
+import no.ngu.jdal.server.oapif.FeatureServer;
+import no.ngu.jdal.server.oapif.ServerOptions;
+import no.ngu.jdal.srs.CoordinateTransformation;
+import no.ngu.jdal.srs.SpatialReference;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;

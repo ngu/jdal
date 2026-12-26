@@ -74,7 +74,7 @@ The expression classes do not use the `SELECT` machinery, so the cut is clean:
 
 - `Parser` was split into `ExprParser` and a `Parser` for statements that extends it; the statement
   part of `Ast` became `Statements`.
-- The new package is `dev.jdal.expr`. What `jdal-sql` uses is now public, more widely than strictly
+- The new package is `no.ngu.jdal.expr`. What `jdal-sql` uses is now public, more widely than strictly
   needed; apart from `WhereFilter` it is not a stable interface.
 - `jdal-filter` compiles against `jdal-expr`, and keeps `jdal-sql` as a runtime dependency, as the
   web drivers apply filters locally through it.
@@ -197,7 +197,7 @@ embedded as data URIs. Layers refer to them by `icon-image` and `fill-pattern`. 
 content.
 
 The client adds them to its map. `jdal-images.js` in the `jdal-styling-maplibre` jar
-(`dev/jdal/styling/maplibre/`) does it:
+(`no/ngu/jdal/styling/maplibre/`) does it:
 
 ```js
 map.on('style.load', () => addStyleImages(map, map.getStyle()));

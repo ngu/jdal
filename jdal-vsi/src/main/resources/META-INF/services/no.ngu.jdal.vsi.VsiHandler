@@ -1,0 +1,6 @@
+no.ngu.jdal.vsi.MemHandler
+no.ngu.jdal.vsi.GzipHandler
+no.ngu.jdal.vsi.SubfileHandler
+no.ngu.jdal.vsi.StdinHandler
+no.ngu.jdal.vsi.StdoutHandler
+no.ngu.jdal.vsi.ZipHandler
