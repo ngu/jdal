@@ -601,4 +601,134 @@ class ExpandTest {
       }
     }
   }
+
+  // ---------------------------------------------------------------- starting from ids
+
+  @Test
+  void startsFromTheFeaturesWhoseIdsAreGiven() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      JsonObject got = geojson(api, "/download?f=geojson&ids=holes:h1&expand=surveys.readings");
+      assertEquals("1", got.get("numberReturned").toString());
+      JsonValue h1 = feature(got.get("features"), "h1");
+      assertEquals(List.of("s1", "s2"), values(at(h1, "properties", "surveys"), "code"));
+      // the collections are those the ids name: the other collections are not in it
+      var collections = new java.util.TreeSet<String>();
+      ((JsonArray) got.get("features")).forEach(f -> collections.add(text(f, "collection")));
+      assertEquals(java.util.Set.of("holes"), collections);
+    }
+  }
+
+  @Test
+  void startsAtAnyLevelAndFollowsLinksBothWays() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      // from a survey: down to its readings and up to its hole
+      JsonObject got =
+          geojson(api, "/download?f=geojson&ids=surveys:s1&expand=readings,drilled");
+      JsonValue s1 = feature(got.get("features"), "s1");
+      assertEquals(List.of("1", "2"), values(at(s1, "properties", "readings"), "value"));
+      assertEquals("h1", text(at(s1, "properties", "drilled"), "properties", "code"));
+    }
+  }
+
+  @Test
+  void idsWithoutExpansionGiveGeoPackageTablesOfJustThose() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      Map<String, List<String>> got =
+          tables(send(api, "POST", "/download", "{\"ids\": {\"holes\": [\"h2\"]}}"));
+      assertEquals(List.of("holes"), List.copyOf(got.keySet()));
+      assertEquals(1, got.get("holes").size());
+      assertTrue(got.get("holes").getFirst().startsWith("h2"), got.toString());
+    }
+  }
+
+  @Test
+  void idsAndExpandFillTheGeoPackageWithWhatLiesBelow() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      Map<String, List<String>> got =
+          tables(
+              send(
+                  api,
+                  "POST",
+                  "/download",
+                  "{\"ids\": {\"areas\": [\"a1\"]}, \"expand\": [\"holes.surveys\"]}"));
+      assertEquals(1, got.get("areas").size());
+      assertEquals(2, got.get("holes").size());
+      assertEquals(2, got.get("surveys").size()); // s1 and s2 of h1; h2 has none
+    }
+  }
+
+  @Test
+  void anAreaNarrowsTheIdsFurther() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      // h1 is at longitude 10 and h2 at 20
+      JsonObject got =
+          geojson(api, "/download?f=geojson&ids=holes:h1,holes:h2&bbox=9,62,11,64");
+      assertEquals(List.of("h1"), values(got.get("features"), "code"));
+    }
+  }
+
+  @Test
+  void anIdThatIsNotThereIsNotFoundNotLeftOut() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      Answer a = send(api, "GET", "/download?f=geojson&ids=holes:h1,holes:nope", null);
+      assertEquals(404, a.status(), a.text());
+      assertTrue(a.text().contains("nope"), a.text());
+      assertEquals(
+          404,
+          send(api, "POST", "/download", "{\"ids\": {\"holes\": [\"nope\"]}}").status());
+      // with an area an id may be outside it, and then it is just not in the answer
+      assertEquals(200, send(api, "GET", "/download?f=geojson&ids=holes:h1,holes:h2&bbox=9,62,11,64", null).status());
+    }
+  }
+
+  @Test
+  void idsStartAtCollectionsWithoutGeometry() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      JsonObject got = geojson(api, "/download?f=geojson&ids=surveys:s3");
+      assertEquals(List.of("s3"), values(got.get("features"), "code"));
+      Answer wrong = send(api, "GET", "/download?f=geojson&ids=surveys:s3&bbox=9,62,11,64", null);
+      assertEquals(400, wrong.status(), wrong.text());
+    }
+  }
+
+  @Test
+  void refusesIdsThatCannotBeUsed() throws IOException {
+    try (FeatureApi api = open(CONFIG)) {
+      for (String url :
+          List.of(
+              "/download?ids=nope:x", // no such collection
+              "/download?ids=readings:x", // no id field
+              "/download?ids=holes", // not collection:id
+              "/download?ids=holes:", // an empty id
+              "/download?collections=areas&ids=holes:h1")) { // not among the collections
+        Answer a = send(api, "GET", url, null);
+        assertEquals(400, a.status(), url + " " + a.text());
+      }
+      for (String body :
+          List.of(
+              "{\"ids\": []}",
+              "{\"ids\": {}}",
+              "{\"ids\": {\"holes\": []}}",
+              "{\"ids\": {\"holes\": [1]}}",
+              "{\"ids\": {\"holes\": \"h1\"}}")) {
+        Answer a = send(api, "POST", "/download", body);
+        assertEquals(400, a.status(), body + " " + a.text());
+      }
+    }
+  }
+
+  @Test
+  void aServiceCanAskForADownloadWithoutHttp() throws IOException {
+    try (FeatureApi api = open(CONFIG);
+        ApiResponse r =
+            api.download(
+                "{\"ids\": {\"holes\": [\"h1\"]}, \"expand\": [\"surveys\"], \"f\": \"geojson\"}",
+                "http://localhost")) {
+      assertEquals(200, r.status());
+      var out = new java.io.ByteArrayOutputStream();
+      r.writeTo(out);
+      JsonObject got = (JsonObject) Json.parse(out.toString(StandardCharsets.UTF_8));
+      assertEquals("1", got.get("numberReturned").toString());
+    }
+  }
 }

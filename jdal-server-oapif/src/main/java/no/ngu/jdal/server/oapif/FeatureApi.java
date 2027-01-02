@@ -76,6 +76,21 @@ public final class FeatureApi implements AutoCloseable {
     pool.close();
   }
 
+  /**
+   * Makes the download that a JSON body describes, as a POST to {@code /download} does, but without
+   * an HTTP request: for a service that uses the API as a library. The members are those of the
+   * body of {@code /download}, such as {@code collections}, {@code ids}, an area, {@code expand}
+   * and {@code f}. The limits, the number of downloads at once and the errors are as for a request;
+   * close the response.
+   *
+   * @param baseUrl the public URL of the place where the API is mounted, which links in GeoJSON
+   *     start with
+   */
+  public ApiResponse download(String json, String baseUrl) {
+    var body = new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    return handle(new ApiRequest("POST", "/download", null, baseUrl, body));
+  }
+
   /** Answers a request; errors are responses too. Close the response. */
   public ApiResponse handle(ApiRequest request) {
     String path = request.path().isEmpty() ? "/" : request.path();

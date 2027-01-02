@@ -50,6 +50,8 @@ import java.util.stream.Stream;
  * @param areaSrs CRS of {@code area}
  * @param target CRS of the copy, or null to keep each collection's (GeoPackage) or CRS84 (GeoJSON)
  * @param expand the links to follow from the features of each collection
+ * @param ids the features to start from, by their ids, in the collections that have any; the
+ *     others start from all their features. With an area a feature must also be in it
  */
 record Download(
     List<Collection> collections,
@@ -57,7 +59,8 @@ record Download(
     SpatialReference areaSrs,
     Crs target,
     Format format,
-    Map<Collection, Map<String, Expansion.Branch>> expand) {
+    Map<Collection, Map<String, Expansion.Branch>> expand,
+    Map<Collection, List<String>> ids) {
 
   static final String MEDIA_TYPE = "application/geopackage+sqlite3";
 
@@ -85,14 +88,23 @@ record Download(
 
   private static final Set<String> MEMBERS =
       Set.of(
-          "collections", "bbox", "bbox-crs", "area", "area-crs", "area-name", "crs", "expand", "f");
+          "collections",
+          "ids",
+          "bbox",
+          "bbox-crs",
+          "area",
+          "area-crs",
+          "area-name",
+          "crs",
+          "expand",
+          "f");
 
   private static final String CRS84 = Crs.CRS84.uri();
   private static final String EPSG = "http://www.opengis.net/def/crs/EPSG/0/";
 
   /**
-   * From the query parameters of a GET request: collections, bbox, bbox-crs, area-name, crs, expand
-   * and f.
+   * From the query parameters of a GET request: collections, ids (as {@code collection:id}), bbox,
+   * bbox-crs, area-name, crs, expand and f.
    */
   static Download of(
       Map<String, String> parameters, Map<String, Collection> served, Areas areas) {
@@ -100,6 +112,21 @@ record Download(
     parameters.forEach(
         (name, value) -> {
           switch (name) {
+            case "ids" -> {
+              var byCollection = JsonObject.builder();
+              var lists = new LinkedHashMap<String, List<JsonValue>>();
+              for (String entry : value.split(",", -1)) {
+                int colon = entry.indexOf(':');
+                if (colon <= 0 || colon == entry.length() - 1) {
+                  throw ApiException.badParameter("ids needs entries as collection:id");
+                }
+                lists
+                    .computeIfAbsent(entry.substring(0, colon), k -> new ArrayList<>())
+                    .add(JsonString.of(entry.substring(colon + 1)));
+              }
+              lists.forEach((k, v) -> byCollection.put(k, new JsonArray(v)));
+              body.put(name, byCollection.build());
+            }
             case "collections", "expand", "area-name" ->
                 body.put(
                     name,
@@ -147,6 +174,32 @@ record Download(
       areaSrs = named.srs();
     }
     List<Collection> chosen = new ArrayList<>();
+    Map<Collection, List<String>> ids = new LinkedHashMap<>();
+    if (body.has("ids")) {
+      if (!(body.get("ids") instanceof JsonObject o) || o.members().isEmpty()) {
+        throw ApiException.badParameter("ids must say the ids of each collection: {\"collection\": [\"id\", ...]}");
+      }
+      o.members()
+          .forEach(
+              (name, list) -> {
+                Collection c = served.get(name);
+                if (c == null) throw ApiException.badParameter("No collection " + name);
+                if (c.layer().idField().isEmpty()) {
+                  throw ApiException.badParameter("Collection " + name + " has no ids to ask for");
+                }
+                if (!(list instanceof JsonArray a) || a.size() == 0) {
+                  throw ApiException.badParameter("The ids of " + name + " must be a list of texts");
+                }
+                var values = new ArrayList<String>();
+                for (JsonValue v : a) {
+                  if (!(v instanceof JsonString t)) {
+                    throw ApiException.badParameter("The ids of " + name + " must be a list of texts");
+                  }
+                  values.add(t.value());
+                }
+                ids.put(c, values);
+              });
+    }
     if (body.has("collections")) {
       if (!(body.get("collections") instanceof JsonArray a) || a.size() == 0) {
         throw ApiException.badParameter("collections must be a list of collection ids");
@@ -158,6 +211,19 @@ record Download(
           throw ApiException.badParameter("Collection " + c.id() + " has no geometry");
         }
         if (!chosen.contains(c)) chosen.add(c);
+      }
+      for (Collection c : ids.keySet()) {
+        if (!chosen.contains(c)) {
+          throw ApiException.badParameter("ids names " + c.id() + ", which is not in collections");
+        }
+      }
+    } else if (!ids.isEmpty()) {
+      // the collections that ids name, and only those
+      for (Collection c : ids.keySet()) {
+        if (area != null && !c.hasGeometry()) {
+          throw ApiException.badParameter("Collection " + c.id() + " has no geometry");
+        }
+        chosen.add(c);
       }
     } else {
       // all of them; those without geometry cannot be restricted to an area
@@ -183,7 +249,8 @@ record Download(
       }
       for (JsonValue v : a) paths.add(v.asString(""));
     }
-    return new Download(chosen, area, areaSrs, target, format, Expansion.trees(paths, chosen));
+    return new Download(
+        chosen, area, areaSrs, target, format, Expansion.trees(paths, chosen), ids);
   }
 
   private static String text(JsonObject body, String name, String fallback) {
@@ -301,7 +368,7 @@ record Download(
         writeGeoJson(file, most, base, options.areaSimplification());
       } else {
         try (Dataset out = gpkg.create(file.toString(), Map.of())) {
-          if (expand.isEmpty()) copy(source, out, options, most);
+          if (expand.isEmpty() && ids.isEmpty()) copy(source, out, options, most);
           else copyExpanded(out, options, most);
         }
       }
@@ -451,12 +518,23 @@ record Download(
       throws TransformException {
     Restriction r = restriction(c, simplification);
     Query query = new Query(null, r.where(), -1, null, r.spatial());
+    List<String> wanted = ids.get(c);
+    if (wanted != null) {
+      // a lookup on the id is pushed to the store where it can
+      query = query.withAnyOf(Map.of(c.layer().idField().orElseThrow(), wanted));
+    }
     int size = single ? 1 : FIRST_BATCH;
+    // Without an area an id that is not there is a mistake of the caller, who got it from somewhere
+    // else: it is said, rather than leaving the file without the feature.
+    Set<String> missing = wanted != null && area == null ? new LinkedHashSet<>(wanted) : null;
+    int idAt = missing == null ? -1 : c.layer().type().requireFieldIndex(c.layer().idField().orElseThrow());
     try (Stream<Feature> s = c.layer().features(query)) {
       var features = s.iterator();
       var batch = new ArrayList<Feature>();
       while (features.hasNext()) {
-        batch.add(features.next());
+        Feature next = features.next();
+        if (missing != null && next.get(idAt) != null) missing.remove(next.get(idAt).toString());
+        batch.add(next);
         if (batch.size() < size && features.hasNext()) continue;
         long written = each.write(batch);
         if (!single) {
@@ -465,6 +543,10 @@ record Download(
           size = (int) Math.max(1, Math.min(fitting, Math.min(2L * size, MAX_BATCH)));
         }
         batch.clear();
+      }
+      if (missing != null && !missing.isEmpty()) {
+        throw ApiException.notFound(
+            "No feature with id " + missing.iterator().next() + " in collection " + c.id());
       }
     } catch (IOException e) {
       throw new java.io.UncheckedIOException(e);

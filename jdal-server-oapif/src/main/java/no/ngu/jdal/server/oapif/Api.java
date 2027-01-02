@@ -442,7 +442,16 @@ final class Api {
         Map.of("type", "array", "minItems", 4, "maxItems", 4, "items", Map.of("type", "number"));
     Map<String, Object> format = Map.of("type", "string", "enum", List.of("gpkg", "geojson"));
     var properties = new LinkedHashMap<String, Object>();
+    Map<String, Object> ids =
+        Map.of(
+            "type",
+            "object",
+            "description",
+            "Start from these features: the ids of each collection, {\"collection\": [\"id\", ...]}",
+            "additionalProperties",
+            names);
     properties.put("collections", names);
+    properties.put("ids", ids);
     properties.put("bbox", box);
     properties.put("bbox-crs", uri);
     properties.put("area", Map.of("type", "object", "description", "GeoJSON (Multi)Polygon"));
@@ -452,6 +461,16 @@ final class Api {
     properties.put("f", format);
     var parameters = new ArrayList<Object>();
     parameters.add(query("collections", names));
+    parameters.add(
+        query(
+            "ids",
+            Map.of(
+                "type",
+                "array",
+                "items",
+                Map.of("type", "string"),
+                "description",
+                "Start from these features, as collection:id")));
     parameters.add(query("bbox", box));
     parameters.add(query("bbox-crs", uri));
     parameters.add(query("crs", uri));

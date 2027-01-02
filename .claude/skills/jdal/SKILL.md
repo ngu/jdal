@@ -224,6 +224,16 @@ every occurrence in GeoJSON), a download that does not fit fails. The chosen fea
 batches, so memory follows what a batch leads to, not the whole download. `expand` is for `/download`,
 not for `items`.
 
+To start from given features instead of an area, `ids` lists them by the id of their collection
+(`?ids=holes:h1,holes:h2`, as `collection:id`; in a POST body `"ids": {"holes": ["h1", "h2"]}`).
+The collections are those it names, plus any in `collections`, and a collection may start at any
+level of a structure, also one without geometry; links are followed both ways, so `ids=surveys:s1`
+with `expand=readings,drilled` takes the readings below a survey and the hole it was drilled in. A
+collection must have an id (`Layer.idField`). An id that is not there is a 404, unless an area is
+also given, which narrows the ids further (an id outside it is just left out).
+A Java program that uses the API as a library calls `FeatureApi.download(json, baseUrl)` with the
+body, as a POST would, and closes the `ApiResponse`.
+
 Performance: PostGIS and GeoPackage preselect rows in the database for bbox (PostGIS) and
 property filters (see "Attribute filters in databases"); file formats are read and filtered per
 request.
