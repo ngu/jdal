@@ -38,6 +38,10 @@ as soon as a release with an asset called `jdal.jar` exists. Either push a tag a
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
+The same tag also deploys all Maven modules to the GitHub Packages of `ngu/jdal` with the version of
+the tag (`v0.2.0` gives `0.2.0`; the poms on `main` stay `0.1.0-SNAPSHOT`). Use a tag such as
+`v0.2.0-rc.1` to try the workflow.
+
 or do it by hand (needs `gh auth login`):
 
 ```
